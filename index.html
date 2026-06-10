@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Treino 21km">
+<meta name="theme-color" content="0f0f1a">
+<title>Treino 21km Sub 2h</title>
+<style>
+  :root {
+    --bg:       #0f0f1a;
+    --surface:  #1a1a2e;
+    --card:     #22223a;
+    --border:   rgba(255,255,255,0.08);
+    --text:     #f0f0f8;
+    --muted:    #8888aa;
+    --easy:     #4ade80;
+    --easy-bg:  rgba(74,222,128,0.12);
+    --tempo:    #60a5fa;
+    --tempo-bg: rgba(96,165,250,0.12);
+    --long:     #fbbf24;
+    --long-bg:  rgba(251,191,36,0.12);
+    --inter:    #c084fc;
+    --inter-bg: rgba(192,132,252,0.12);
+    --gym:      #94a3b8;
+    --gym-bg:   rgba(148,163,184,0.10);
+    --race:     #f97316;
+    --race-bg:  rgba(249,115,22,0.15);
+    --rest:     rgba(255,255,255,0.04);
+    --radius:   14px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bot: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { background: var(--bg); }
+  body {
+    font-family: -apple-system, 'SF Pro Display', BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    padding-bottom: calc(16px + var(--safe-bot));
+  }
+
+  /* ── header ── */
+  .hero {
+    background: linear-gradient(160deg, #1a1040 0%, #0f0f1a 60%);
+    padding: calc(var(--safe-top) + 20px) 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-eyebrow { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .hero-title { font-size: 28px; font-weight: 700; letter-spacing: -.5px; line-height: 1.15; }
+  .hero-title span { color: var(--race); }
+  .hero-sub { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .metrics {
+    display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-top: 18px;
+  }
+  .metric {
+    background: var(--surface); border-radius: 12px; padding: 12px 14px;
+    border: 1px solid var(--border);
+  }
+  .metric-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .metric-value { font-size: 20px; font-weight: 600; }
+  .metric-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+  /* ── tabs ── */
+  .tabs {
+    display: flex; gap: 6px; padding: 14px 16px 0;
+    overflow-x: auto; scrollbar-width: none;
+    position: sticky; top: 0; background: var(--bg);
+    z-index: 10; border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0; padding: 8px 16px;
+    font-size: 13px; font-weight: 500;
+    border-radius: 10px 10px 0 0;
+    border: 1px solid transparent;
+    border-bottom: none;
+    cursor: pointer;
+    color: var(--muted);
+    background: transparent;
+    transition: all .15s;
+  }
+  .tab.active {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  /* ── content ── */
+  .content { padding: 16px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── phase ── */
+  .phase-label {
+    font-size: 11px; font-weight: 600; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted);
+    margin: 20px 0 10px; padding-left: 4px;
+  }
+  .phase-label:first-child { margin-top: 0; }
+
+  /* ── week card ── */
+  .week-card {
+    background: var(--surface); border-radius: var(--radius);
+    border: 1px solid var(--border); margin-bottom: 12px; overflow: hidden;
+  }
+  .week-header {
+    padding: 12px 16px; display: flex; align-items: center;
+    justify-content: space-between; cursor: pointer;
+  }
+  .week-name { font-size: 13px; font-weight: 600; }
+  .week-badge {
+    font-size: 11px; padding: 3px 8px; border-radius: 20px;
+    background: var(--card); color: var(--muted);
+  }
+  .week-badge.regen { background: rgba(251,191,36,0.15); color: var(--long); }
+  .week-badge.taper { background: rgba(249,115,22,0.15); color: var(--race); }
+  .week-body { display: none; }
+  .week-body.open { display: block; }
+  .week-chevron { font-size: 12px; color: var(--muted); transition: transform .2s; }
+  .week-chevron.open { transform: rotate(180deg); }
+
+  /* ── day row ── */
+  .day-row {
+    display: flex; align-items: center; padding: 12px 16px;
+    border-top: 1px solid var(--border); gap: 12px;
+  }
+  .day-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  }
+  .day-name-col { width: 32px; font-size: 12px; color: var(--muted); flex-shrink: 0; }
+  .day-main { flex: 1; }
+  .day-title { font-size: 14px; font-weight: 500; line-height: 1.3; }
+  .day-detail { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .day-pace {
+    font-size: 11px; font-weight: 600; padding: 3px 8px;
+    border-radius: 20px; flex-shrink: 0; text-align: right;
+  }
+
+  /* type colours */
+  .t-easy   .day-dot { background: var(--easy); }
+  .t-easy   .day-title { color: var(--easy); }
+  .t-easy   .day-pace { background: var(--easy-bg); color: var(--easy); }
+  .t-tempo  .day-dot { background: var(--tempo); }
+  .t-tempo  .day-title { color: var(--tempo); }
+  .t-tempo  .day-pace { background: var(--tempo-bg); color: var(--tempo); }
+  .t-long   .day-dot { background: var(--long); }
+  .t-long   .day-title { color: var(--long); }
+  .t-long   .day-pace { background: var(--long-bg); color: var(--long); }
+  .t-inter  .day-dot { background: var(--inter); }
+  .t-inter  .day-title { color: var(--inter); }
+  .t-inter  .day-pace { background: var(--inter-bg); color: var(--inter); }
+  .t-gym    .day-dot { background: var(--gym); }
+  .t-gym    .day-title { color: var(--gym); }
+  .t-gym    .day-pace { background: var(--gym-bg); color: var(--gym); }
+  .t-rest   .day-dot { background: rgba(255,255,255,0.15); }
+  .t-rest   .day-title { color: var(--muted); }
+  .t-race   .day-dot { background: var(--race); }
+  .t-race   .day-title { color: var(--race); font-weight: 700; }
+  .t-race   .day-pace { background: var(--race-bg); color: var(--race); }
+  .t-skip   .day-dot { background: transparent; }
+  .t-skip   .day-title { color: rgba(255,255,255,0.15); font-style: italic; }
+
+  /* ── legend tab ── */
+  .legend-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px; background: var(--surface);
+    border-radius: var(--radius); margin-bottom: 8px;
+    border: 1px solid var(--border);
+  }
+  .legend-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+  .legend-name { font-size: 14px; font-weight: 500; }
+  .legend-pace { font-size: 12px; color: var(--muted); }
+  .legend-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .tips-card {
+    background: var(--surface); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 16px; margin-top: 16px;
+  }
+  .tips-title { font-size: 13px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .08em; margin-bottom: 12px; }
+  .tip { font-size: 14px; line-height: 1.5; color: var(--text);
+    padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .tip:last-child { border-bottom: none; padding-bottom: 0; }
+  .tip::before { content: "→  "; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-eyebrow">Plano de corrida · 8 semanas</div>
+  <div class="hero-title">21km <span>Sub 2h</span></div>
+  <div class="hero-sub">11 jun → prova 02 ago 2025</div>
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">Tempo atual</div>
+      <div class="metric-value">2h23</div>
+      <div class="metric-sub">6:47/km</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Meta</div>
+      <div class="metric-value" style="color:var(--race)">Sub 2h</div>
+      <div class="metric-sub">5:41/km</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Melhora necessária</div>
+      <div class="metric-value">−1:06</div>
+      <div class="metric-sub">por km</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Musculação</div>
+      <div class="metric-value">Qua+Sex</div>
+      <div class="metric-sub">personal mantido</div>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('plano',this)">Plano</div>
+  <div class="tab" onclick="showTab('ritmos',this)">Ritmos</div>
+</div>
+
+<div class="content">
+
+<!-- PLANO TAB -->
+<div id="plano" class="tab-panel active">
+
+<div class="phase-label">Fase 1 — Base aeróbica · 11–22/jun</div>
+
+<div class="week-card">
+  <div class="week-header" onclick="toggleWeek(this)">
+    <div class="week-name">Semana 1 · 11–15/jun</div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="week-badge">semana curta</div>
+      <div class="week-chevron open">▾</div>
+    </div>
+  </div>
+  <div class="week-body open">
+    <div class="day-row t-skip"><div class="day-dot"></div><div class="day-name-col">Seg</div><div class="day-main"><div class="day-title">—</div></div></div>
+    <div class="day-row t-skip"><div class="day-dot"></div><div class="day-name-col">Ter</div><div class="day-main"><div class="day-title">—</div></div></div>
+    <div class="day-row t-gym"><div class="day-dot"></div><div class="day-name-col">Qua</div><div class="day-main"><div class="day-title">Musculação</div><div class="day-detail">Personal — início do plano</div></div><div class="day-pace">💪</div></div>
+    <div class="day-row t-easy"><div class="day-dot"></div><div class="day-name-col">Qui</div><div class="day-main"><div class="day-title">6km · Rodagem fácil</div><div class="day-detail">Adaptação ao ritmo</div></div><div class="day-pace">6:30–7:00</div></div>
+    <div class="day-row t-gym"><div class="day-dot"></div><div class="day-name-col">Sex</div><div class="day-main"><div class="day-title">Musculação</div><div class="day-detail">Personal</div></div><div class="day-pace">💪</div></div>
+    <div class="day-row t-long"><div class="day-dot"></div><div class="day-name-col">Sáb</div><div class="day-main"><div class="day-title">13km · Longo</div><div class="day-detail">Mantenha conversa possível</div></div><div class="day-pace">6:15–6:30</div></div>
+    <div class="day-row t-rest"><div class="day-dot"></div><div class="day-name-col">Dom</div><div class="day-main"><div class="day-title">Descanso</div></div></div>
+  </div>
+</div>
+
+<div class="week-card">
+  <div class="week-header" onclick="toggleWeek(this)">
+    <div class="week-name">Semana 2 · 16–22/jun</div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="week-chevron">▾</div>
+    </div>
+  </div>
+  <div class="week-body">
+    <div class="day-row t-easy"><div class="day-dot"></div><div class="day-name-col">Seg</div><div class="day-main"><div class="day-title">6km · Rodagem fácil</div></div><div class="day-pace">6:30–7:00</div></div>
+    <div class="day-row t-tempo"><div class="day-dot"></div><div class="day-name-col">Ter</div><div class="day-main"><div class="day-title">8km · Tempo run</div><div class="day-detail">3×2km com 2min recuperação</div></div><div class="day-pace">5:45–6:00</div></div>
+    <div class="day-row t-gym"><div class="day-dot"></div><div class="day-name-col">Qua</div><div class="day-main"><div class="day-title">Musculação</div></div><div class="day-pace">💪</div></div>
+    <div class="day-row t-easy"><div class="day-dot"></div><div class="day-name-col">Qui</div><div class="day-main"><div class="day-title">7km · Rodagem fácil</div></div><div class="day-pace">6:30–7:00</div></div>
+    <div class="day-row t-gym"><div class="day-dot"></div><div class="day-name-col">Sex</div><div class="day-main"><div class="day-title">Musculação</div></div><div class="day-pace">💪</div></div>
+    <div class="day-row t-long"><div class="day-dot"></div><div class="day-name-col">Sáb</div><div class="day-main"><div class="day-title">15km · Longo</div></div><div class="day-pace">6:15–6:30</div></div>
+    <div class="day-row t-rest"><div class="day-dot"></div><div class="day-name-col">Dom</div><div class="day-main"><div class="day-title">Descanso</div></div></div>
+  </div>
+</div>
+
+<div class="phase-label">Fase 2 — Desenvolvimento · 23/jun–13/jul</div>
+
+<div class="week-card">
+  <div class="week-header" onclick="toggleWeek(this)">
+    <div class="week-name">Semana 3 · 23–29/jun</div>
+    <div class="week-chevron">▾</div>
+  </div>
+  <div class="week-body">
+    <div class="day-row t-easy"><div class="day-dot"></div><div class="day-name-col">Seg</div><div class="day-main"><div class="day-title">7km · Rodagem fácil</div></div><div class="day-pace">6:30–7:00</div></div>
+    <div class="day-row t-inter"><div class="day-dot"></div><div class="day-name-col">Ter</div><div class="day-main"><div class="day-title">9km · Intervalado</div><div class="day-detail">6×800m · rec. 400m trotando</div></div><div class="day-pace">5:10–5:25</div></div>
+    <div class="day-row t-gym"><div class="day-dot"></div><div class="day-name-col">Qua</div><div class="day-main"><div class="day-title">Musculação</div></div><div class="day-pace">💪</div></div>
+    <div class="day-row t-tempo"><div class="day-dot"></div><div class="day-name-col">Qui</div><div class="day-main"><div class="day-title">8km · Tempo run corrido</div></div><div class="day-pace">5:45–6:00</div></div>
+    <div class="day-row t-gym"><div class="day-dot"></div><div class="day-name-col">Sex</div><div class="day-main"><div class="day-title">Musculação</div></div><div class="day-pace">💪</div></div>
+    <div class="day-row t-long"><div class="day-dot"></div><div class="day-name-col">Sáb</div><div class="day-main"><div class="day-title">16km · Longo</div></div><div class="day-pace">6:15–6:30</div></div>
+    <div class="day-row t-rest"><div class="day-dot"></div><div class="day-name-col">Dom</div><div class="day-main"><div class="day-title">Descanso</div></div></div>
+  </div>
+</div>
+
+<div class="week-card">
+  <div class="week-header" onclick="toggleWeek(this)">
+    <div class="week-name">Semana 4 · 30/jun–06/jul</div>
+    <div class="week-chevron">▾</div>
+  </div>
+  <div class="week-body">
+    <div class="day-row t-easy"><div class="day-dot"></div><div class="day-name-col">Seg</div><div class="day-main"><div class="day-title">7km · Rodagem fácil</div></div><div class="day-pace">6:30–7:00</div></div>
+    <div class="day-row t-inter"><div class="day-dot"></div><div class="day-name-col">Ter</div><div class="day-main"><div class="day-title">10km · Intervalado</div><div class="day-detail">5×1km · rec. 90s trotando</div></div><div class="day-pace">5:10–5:25</div></div>
+    <div class="day-row t-gym"><div class="day-dot"></div><div class="day-name-col">Qua</div><div class="day-main"><div class="day-title">Musculação</div></div><div class="day-pace">💪</div></div>
+    <div class="day-row t-tempo"><div class="day-dot"></div><div class="day-name-col">Qui</div><div class="day-main"><div class="day-title">10km · Tempo run corrido</div></div><div class="day-pace">5:45–6:00</div></div>
+    <div class="day-row t-gym"><div class="day-dot"></div><div class="day-name-col">Sex</div><div class="day-main"><div class="day-title">Musculação</div></div><div class="day-pace">💪</div></div>
+    <div class="day-row t-long"><div class="day-dot"></div><div class="day-name-col">Sáb</div><div class="day-main"><div class="day-title">17km · Longo</div></div><div class="day-pace">6:15–6:30</div></div>
+    <div class="day-row t-rest"><div class="day-dot"></div><div class="day-name-col">Dom</div><div class="day-main"><div class="day-title">Descanso</div></div></div>
+  </div>
+</div>
+
+<div class="week-card">
+  <div class="week-header" onclick="toggleWeek(this)">
+    <div class="week-name">Semana 5 · 07–13/jul</div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="week-badge regen">⟳ regenerativa</div>
+      <div class="week-chevron">▾</div>
+    </div>
+  </div>
+  <div class="week-body">
+    <div class="day-row t-easy"><div class="day-dot"></div><div class="day-name-col">Seg</div><div class="day-main"><div class="day-title">6km · Rodagem fácil</div><div class="day-detail">Volume reduzido — não compense</div></div><div class="day-pace">6:30–7:00</div></div>
+    <div class="day-row t-easy"><div class="day-dot"></div><div class="day-name-col">Ter</div><div class="day-main"><div class="day-title">7km · Rodagem fácil</div></div><div class="day-pace">6:30–7:00</div></div>
+    <div class="day-row t-gym"><div class="day-dot"></div><div class="day-name-col">Qua</div><div class="day-main"><div class="day-title">Musculação</div></div><div class="day-pace">💪</div></div>
+    <div class="day-row t-easy"><div class="day-dot"></div><div class="day-name-col">Qui</div><div class="day-main"><div class="day-title">6km · Rodagem fácil</div></div><div class="day-pace">6:30–7:00</div></div>
+    <div class="day-row t-gym"><div class="day-dot"></div><div class="day-name-col">Sex</div><div class="day-main"><div class="day-title">Musculação</div></div><div class="day-pace">💪</div></div>
+    <div class="day-row t-long"><div class="day-dot"></div><div class="day-name-col">Sáb</div><div class="day-main"><div class="day-title">12km · Moderado</div></div><div class="day-pace">6:20–6:35</div></div>
+    <div class="day-row t-rest"><div class="day-dot"></div><div class="day-name-col">Dom</div><div class="day-main"><div class="day-title">Descanso</div></div></div>
+  </div>
+</div>
+
+<div class="phase-label">Fase 3 — Pico e afunilamento · 14/jul–02/ago</div>
+
+<div class="week-card">
+  <div class="week-header" onclick="toggleWeek(this)">
+    <div class="week-name">Semana 6 · 14–20/jul</div>
+    <div class="week-chevron">▾</div>
+  </div>
+  <div class="week-body">
+    <div class="day-row t-easy"><div class="day-dot"></div><div class="day-name-col">Seg</div><div class="day-main"><div class="day-title">7km · Rodagem fácil</div></div><div class="day-pace">6:30–7:00</div></div>
+    <div class="day-row t-inter"><div class="day-dot"></div><div class="day-name-col">Ter</div><div class="day-main"><div class="day-title">10km · Intervalado</div><div class="day-detail">4×1,5km · rec. 2min</div></div><div class="day-pace">5:10–5:25</div></div>
+    <div class="day-row t-gym"><div class="day-dot"></div><div class="day-name-col">Qua</div><div class="day-main"><div class="day-title">Musculação</div></div><div class="day-pace">💪</div></div>
+    <div class="day-row t-tempo"><div class="day-dot"></div><div class="day-name-col">Qui</div><div class="day-main"><div class="day-title">11km · Tempo run corrido</div></div><div class="day-pace">5:45–6:00</div></div>
+    <div class="day-row t-gym"><div class="day-dot"></div><div class="day-name-col">Sex</div><div class="day-main"><div class="day-title">Musculação</div></div><div class="day-pace">💪</div></div>
+    <div class="day-row t-long"><div class="day-dot"></div><div class="day-name-col">Sáb</div><div class="day-main"><div class="day-title">18km · Longo</div><div class="day-detail">Maior volume do plano</div></div><div class="day-pace">6:15–6:30</div></div>
+    <div class="day-row t-rest"><div class="day-dot"></div><div class="day-name-col">Dom</div><div class="day-main"><div class="day-title">Descanso</div></div></div>
+  </div>
+</div>
+
+<div class="week-card">
+  <div class="week-header" onclick="toggleWeek(this)">
+    <div class="week-name">Semana 7 · 21–27/jul</div>
+    <div class="week-chevron">▾</div>
+  </div>
+  <div class="week-body">
+    <div class="day-row t-easy"><div class="day-dot"></div><div class="day-name-col">Seg</div><div class="day-main"><div class="day-title">6km · Rodagem fácil</div></div><div class="day-pace">6:30–7:00</div></div>
+    <div class="day-row t-inter"><div class="day-dot"></div><div class="day-name-col">Ter</div><div class="day-main"><div class="day-title">9km · Intervalado</div><div class="day-detail">5×1km no ritmo meta prova</div></div><div class="day-pace">5:35–5:41</div></div>
+    <div class="day-row t-gym"><div class="day-dot"></div><div class="day-name-col">Qua</div><div class="day-main"><div class="day-title">Musculação</div></div><div class="day-pace">💪</div></div>
+    <div class="day-row t-tempo"><div class="day-dot"></div><div class="day-name-col">Qui</div><div class="day-main"><div class="day-title">8km · Tempo run</div></div><div class="day-pace">5:45–6:00</div></div>
+    <div class="day-row t-gym"><div class="day-dot"></div><div class="day-name-col">Sex</div><div class="day-main"><div class="day-title">Musculação</div></div><div class="day-pace">💪</div></div>
+    <div class="day-row t-long"><div class="day-dot"></div><div class="day-name-col">Sáb</div><div class="day-main"><div class="day-title">13km · Afunilamento</div></div><div class="day-pace">6:20/km</div></div>
+    <div class="day-row t-rest"><div class="day-dot"></div><div class="day-name-col">Dom</div><div class="day-main"><div class="day-title">Descanso</div></div></div>
+  </div>
+</div>
+
+<div class="week-card">
+  <div class="week-header" onclick="toggleWeek(this)">
+    <div class="week-name">Semana 8 · 28/jul–02/ago</div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="week-badge taper">⟳ taper</div>
+      <div class="week-chevron">▾</div>
+    </div>
+  </div>
+  <div class="week-body">
+    <div class="day-row t-easy"><div class="day-dot"></div><div class="day-name-col">Seg</div><div class="day-main"><div class="day-title">5km · Rodagem fácil</div><div class="day-detail">Pernas descansando</div></div><div class="day-pace">6:30–7:00</div></div>
+    <div class="day-row t-easy"><div class="day-dot"></div><div class="day-name-col">Ter</div><div class="day-main"><div class="day-title">5km + strides</div><div class="day-detail">4×80m em ritmo de prova</div></div><div class="day-pace">5:35–5:41</div></div>
+    <div class="day-row t-gym"><div class="day-dot"></div><div class="day-name-col">Qua</div><div class="day-main"><div class="day-title">Musculação leve</div></div><div class="day-pace">💪</div></div>
+    <div class="day-row t-easy"><div class="day-dot"></div><div class="day-name-col">Qui</div><div class="day-main"><div class="day-title">4km · Bem leve</div></div><div class="day-pace">7:00/km</div></div>
+    <div class="day-row t-rest"><div class="day-dot"></div><div class="day-name-col">Sex</div><div class="day-main"><div class="day-title">Descanso</div></div></div>
+    <div class="day-row t-rest"><div class="day-dot"></div><div class="day-name-col">Sáb</div><div class="day-main"><div class="day-title">Descanso</div></div></div>
+    <div class="day-row t-race"><div class="day-dot"></div><div class="day-name-col">Dom</div><div class="day-main"><div class="day-title">🏁 PROVA — 21km Sub 2h</div><div class="day-detail">Meta: 5:35–5:41/km · Vai que vai!</div></div><div class="day-pace" style="background:var(--race-bg);color:var(--race)">02/08</div></div>
+  </div>
+</div>
+
+</div><!-- /plano -->
+
+<!-- RITMOS TAB -->
+<div id="ritmos" class="tab-panel">
+
+  <div class="legend-item">
+    <div class="legend-dot" style="background:var(--easy)"></div>
+    <div>
+      <div class="legend-name" style="color:var(--easy)">Rodagem fácil</div>
+      <div class="legend-pace">6:30–7:00 /km</div>
+      <div class="legend-desc">Conversa fácil, respiração controlada</div>
+    </div>
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:var(--long)"></div>
+    <div>
+      <div class="legend-name" style="color:var(--long)">Longo</div>
+      <div class="legend-pace">6:15–6:30 /km</div>
+      <div class="legend-desc">Confortável mas com propósito</div>
+    </div>
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:var(--tempo)"></div>
+    <div>
+      <div class="legend-name" style="color:var(--tempo)">Tempo run</div>
+      <div class="legend-pace">5:45–6:00 /km</div>
+      <div class="legend-desc">Desconfortável mas sustentável por 20–40 min</div>
+    </div>
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:var(--inter)"></div>
+    <div>
+      <div class="legend-name" style="color:var(--inter)">Intervalado</div>
+      <div class="legend-pace">5:10–5:25 /km</div>
+      <div class="legend-desc">Tiros curtos com recuperação ativa</div>
+    </div>
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:var(--race)"></div>
+    <div>
+      <div class="legend-name" style="color:var(--race)">Ritmo meta prova</div>
+      <div class="legend-pace">5:35–5:41 /km</div>
+      <div class="legend-desc">Pace alvo para completar em Sub 2h</div>
+    </div>
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:var(--gym)"></div>
+    <div>
+      <div class="legend-name" style="color:var(--gym)">Musculação</div>
+      <div class="legend-pace">Quarta e sexta</div>
+      <div class="legend-desc">Personal trainer — mantenha normalmente</div>
+    </div>
+  </div>
+
+  <div class="tips-card">
+    <div class="tips-title">Dicas importantes</div>
+    <div class="tip">Semana 5 regenerativa: volume cai de propósito. Não pule e não compense.</div>
+    <div class="tip">Semana 8 taper: sensação de pernas pesadas é normal. Não adicione treinos.</div>
+    <div class="tip">Personal na sexta: avise pra evitar pernas pesadas antes do longo de sábado.</div>
+    <div class="tip">Semana 6 ou 7: simulado opcional de 10km em 5:41/km pra calibrar o ritmo.</div>
+    <div class="tip">Treine com a mesma estratégia de hidratação que vai usar na prova.</div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<script>
+function showTab(id, el) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+function toggleWeek(header) {
+  const body = header.nextElementSibling;
+  const chevron = header.querySelector('.week-chevron');
+  const open = body.classList.toggle('open');
+  chevron.classList.toggle('open', open);
+}
+</script>
+</body>
+</html>
